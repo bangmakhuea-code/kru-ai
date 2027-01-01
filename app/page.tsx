@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useChatbot } from "@/hooks/use-chatbot"
 import { SplashScreen } from "@/components/splash-screen"
 import { Header } from "@/components/header"
@@ -24,8 +24,19 @@ export default function ChatBot() {
   } = useChatbot()
 
   const [tab, setTab] = useState<KruTabId>("agent")
+  const [guestMode, setGuestMode] = useState(false)
 
-  if (!isAuthenticated) {
+  useEffect(() => {
+    if (isAuthenticated) return
+
+    const timer = setTimeout(() => {
+      setGuestMode(true)
+    }, 2500)
+
+    return () => clearTimeout(timer)
+  }, [isAuthenticated])
+
+  if (!isAuthenticated && !guestMode) {
     return (
       <div className="fixed inset-0 deep-purple-bg z-50 flex flex-col items-center justify-center overflow-hidden">
         <div className="absolute top-10 left-10 w-72 h-72 bg-secondary/10 rounded-full blur-3xl animate-pulse"></div>
@@ -43,18 +54,32 @@ export default function ChatBot() {
           <div className={`text-base font-prompt ${error ? "text-red-400" : "text-white/60"}`}>{authMessage}</div>
 
           {!error && (
-            <div className="flex justify-center mt-8">
+            <div className="flex flex-col items-center mt-8 gap-6">
               <div className="animate-spin rounded-full h-10 w-10 border-4 border-white/10 border-t-secondary border-r-accent"></div>
+              <button
+                className="px-6 py-2 rounded-full text-sm text-white/80 border border-white/20 hover:bg-white/10 font-prompt transition-all duration-200"
+                onClick={() => setGuestMode(true)}
+              >
+                เข้าใช้งานทันที (โหมดทั่วไป)
+              </button>
             </div>
           )}
 
           {error && (
-            <button
-              className="mt-8 px-8 py-3 rounded-full text-[#1a0b33] font-prompt font-semibold bg-gradient-to-r from-secondary to-accent hover:shadow-lg transition-all duration-200"
-              onClick={() => window.location.reload()}
-            >
-              ลองใหม่
-            </button>
+            <div className="flex flex-col items-center mt-8 gap-3">
+              <button
+                className="px-8 py-3 rounded-full text-[#1a0b33] font-prompt font-semibold bg-gradient-to-r from-secondary to-accent hover:shadow-lg transition-all duration-200"
+                onClick={() => setGuestMode(true)}
+              >
+                เข้าใช้งานโหมดทั่วไป
+              </button>
+              <button
+                className="px-6 py-2 rounded-full text-sm text-white/70 hover:text-white font-prompt transition-all duration-200"
+                onClick={() => window.location.reload()}
+              >
+                ลองใหม่
+              </button>
+            </div>
           )}
         </div>
       </div>
